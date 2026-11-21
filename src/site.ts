@@ -6,8 +6,13 @@ export const site = {
   /** What CEDA is, in one line. Feeds meta descriptions and structured data. */
   description:
     'Cámara empresarial que representa al comercio, la industria y los servicios de Azul, Buenos Aires.',
-  /** CEDA's own slogan, taken from its campaign artwork. */
-  slogan: 'Juntos es mejor',
+  /** CEDA's current slogan, from the "Sumate al CEDA" page of every 2026 issue of the
+      magazine. Split so the page can stress the second half, as that page does. "Juntos
+      es mejor" was the 2023–24 one; it survives only on the banner at the sede. */
+  slogan: { lead: 'Juntos impulsamos', emphasis: 'el desarrollo local' },
+
+  /** Who designed and built the site, credited in the footer. */
+  builtBy: { name: 'CallvúTech', url: 'https://www.callvutech.com.ar' },
 
   founded: 1917,
   /** ISO form of the founding date, for structured data. */

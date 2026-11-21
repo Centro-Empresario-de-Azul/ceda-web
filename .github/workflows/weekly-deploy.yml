@@ -1,0 +1,28 @@
+# Rebuilds the site every week even when nothing was pushed. Some content is decided at
+# build time — finished events drop off and CEDA's age ticks over — so without a fresh
+# build the site keeps announcing activities that already happened. The build itself runs
+# on Cloudflare Workers Builds; this only pings its Deploy Hook. See README.
+name: Weekly deploy
+
+on:
+  schedule:
+    # Mondays 09:00 UTC (06:00 in Azul), after the weekend's activities.
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger Workers Builds deploy hook
+        env:
+          DEPLOY_HOOK_URL: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$DEPLOY_HOOK_URL" ]; then
+            echo "::error::Set the CLOUDFLARE_DEPLOY_HOOK_URL repository secret (see README)."
+            exit 1
+          fi
+          curl --fail-with-body --silent --show-error -X POST "$DEPLOY_HOOK_URL"

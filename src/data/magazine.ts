@@ -61,6 +61,15 @@ export const issuesSchema = z
 
 export const issues = issuesSchema.parse([
   {
+    number: 320,
+    date: 'Noviembre 2026',
+    iso: '2026-11',
+    headline: 'IX Cena Solidaria: la gran fiesta solidaria del Hospital Dr. Ángel Pintos',
+    pages: 30,
+    pdf: '/revista/imagen-ceda-320-web.pdf',
+    cover: 'cover-320.jpg',
+  },
+  {
     number: 319,
     date: 'Octubre 2026',
     iso: '2026-10',

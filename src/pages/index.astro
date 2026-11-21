@@ -3,12 +3,11 @@ import { Image } from 'astro:assets';
 import { Icon } from 'astro-icon/components';
 import Base from '../layouts/Base.astro';
 import SlashBand from '../components/SlashBand.astro';
-import MarkerCircle from '../components/MarkerCircle.astro';
 import SectionHeader from '../components/SectionHeader.astro';
 import ExternalLink from '../components/ExternalLink.astro';
 import IssueCard from '../components/IssueCard.astro';
 import { site, affiliationsProse, whatsappJoinUrl } from '../site';
-import { upcoming } from '../data/events';
+import { moreEventsLabel, upcoming, upcomingEvents } from '../data/events';
 import {
   benefits,
   benefitTags,
@@ -19,8 +18,11 @@ import {
 import { advocacy } from '../data/advocacy';
 import { issues, latest } from '../data/magazine';
 import { coverFor } from '../lib/magazine-covers';
+import { coverTransitionStyle } from '../lib/cover-transition';
 import { posterFor } from '../lib/event-posters';
+import { photoFor } from '../lib/advocacy-photos';
 import { yearsSince } from '../lib/stats';
+import heroPosterSrc from '../assets/img/hero-video-poster.jpg';
 
 const years = yearsSince(site.foundedISO, new Date());
 const latestCover = coverFor(latest.cover);
@@ -57,9 +59,9 @@ const pillars = [
         verb: 'Conecta',
         body: 'Charlas, jornadas y encuentros para que las empresas de la ciudad se conozcan y hagan negocios.',
         live: upcoming.title,
-        liveMeta: `${upcoming.dateLabel}, ${upcoming.timeLabel} h`,
+        liveMeta: `${upcoming.dateLabel}, ${upcoming.timeLabel} h${moreEventsLabel(upcomingEvents.length - 1)}`,
         href: '/programas',
-        cta: 'Ver la actividad',
+        cta: upcomingEvents.length > 1 ? 'Ver la agenda' : 'Ver la actividad',
       }
     : {
         verb: 'Conecta',
@@ -86,28 +88,78 @@ const shadow = 'shadow-[0_24px_50px_-24px_rgba(13,27,54,0.55)]';
   title={`${site.acronym} • ${site.name}`}
   description={`${site.description} Desde ${site.founded}.`}
 >
-  {/* Hero: type-led, on light ground. CEDA's own printed material is the imagery. */}
-  <section class="relative overflow-hidden bg-sky">
+  {
+    /* Hero: type-led over a muted loop of CEDA's own photos. The navy veil carries the
+     contrast, so the headline stays legible on any frame; the poster stands in until the
+     loop plays, and for good when public/js/hero-video.js decides not to play it. */
+  }
+  <section class="relative isolate overflow-hidden bg-navy-deep">
+    {
+      /* The still is a real <img>, not the video's poster attribute: browsers fetch a
+         poster late and at low priority, and it is the page's largest paint. The video
+         fades in over it once it actually plays (data-playing, set by hero-video.js). */
+    }
+    <Image
+      src={heroPosterSrc}
+      alt=""
+      widths={[640, 960, 1280]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+      class="absolute inset-0 -z-20 size-full object-cover"
+    />
+    <video
+      id="hero-video"
+      class="absolute inset-0 -z-20 size-full object-cover opacity-0 transition-opacity duration-700 data-playing:opacity-100"
+      muted
+      loop
+      playsinline
+      preload="none"
+      aria-hidden="true"
+      tabindex="-1"
+    >
+      <source src="/video/hero-2026-11.webm" type="video/webm" />
+      <source src="/video/hero-2026-11.mp4" type="video/mp4" />
+    </video>
     <div
-      class="mx-auto grid max-w-6xl items-center gap-14 px-5 pt-16 pb-24 md:pt-20 md:pb-28 lg:grid-cols-[1.25fr_1fr] lg:gap-10"
+      class="absolute inset-0 -z-10 bg-navy-deep/80 lg:bg-transparent lg:bg-linear-to-r lg:from-navy-deep/95 lg:via-navy-deep/80 lg:to-navy-deep/45"
+      aria-hidden="true"
+    >
+    </div>
+    <button
+      id="hero-video-toggle"
+      type="button"
+      class="absolute right-4 bottom-7 z-10 grid size-10 place-items-center rounded-full border border-white/40 bg-navy-deep/50 text-white backdrop-blur-sm transition-colors hover:bg-navy-deep/80"
+      aria-label="Pausar el video de fondo"
+      data-state="playing"
+      hidden
+    >
+      <Icon name="lucide:pause" class="size-4 [[data-state=paused]>&]:hidden" aria-hidden="true" />
+      <Icon name="lucide:play" class="size-4 [[data-state=playing]>&]:hidden" aria-hidden="true" />
+    </button>
+    <div
+      class="mx-auto grid max-w-6xl items-center gap-14 px-5 pt-16 pb-24 md:pt-20 md:pb-28 lg:grid-cols-[1.45fr_1fr] lg:gap-10"
     >
       <div>
-        <p class="eyebrow text-orange-deep">
+        <p class="eyebrow text-orange-bright">
           Cámara empresarial · {site.city} · desde {site.founded}
         </p>
-        <h1 class="display-tight mt-6 text-display text-navy">
-          Juntos es <MarkerCircle>mejor</MarkerCircle>
+        <h1 class="display-tight mt-6 text-display text-white lg:text-[4.25rem]">
+          {site.slogan.lead}{' '}
+          <span class="text-orange-bright">{site.slogan.emphasis}</span>
         </h1>
-        <p class="mt-8 max-w-xl text-xl leading-relaxed text-muted md:text-2xl">
-          El comercio, la industria y los servicios de {site.city}, juntos desde {site.founded}:{
-            ' '
-          }
-          <strong class="font-semibold text-ink">{years} años de trabajo compartido</strong> y{' '}
-          <strong class="font-semibold text-ink">{latest.number} ediciones</strong> de nuestra revista.
+        <p class="mt-8 max-w-xl text-xl leading-relaxed text-sky-2 md:text-2xl">
+          {/* The three things CEDA does, in the order of the pillars below it. */}
+          Desde hace <strong class="font-semibold text-white">{years} años</strong> representamos al comercio,
+          la industria y los servicios de {site.city}: gestionamos ante el municipio, generamos
+          encuentros y negocios, y sumamos beneficios para tu empresa.
         </p>
         <div class="mt-10 flex flex-wrap gap-4">
           <a href="/beneficios#asociate" class="btn-primary">Asociate</a>
-          <ExternalLink href={site.whatsappUrl} class="btn-outline inline-flex items-center gap-2">
+          <ExternalLink
+            href={site.whatsappUrl}
+            class="btn-secondary inline-flex items-center gap-2"
+          >
             <Icon name="simple-icons:whatsapp" class="size-4" aria-hidden="true" />
             Escribinos
           </ExternalLink>
@@ -126,7 +178,7 @@ const shadow = 'shadow-[0_24px_50px_-24px_rgba(13,27,54,0.55)]';
                 loading="eager"
                 class:list={['w-full rounded-xl', shadow]}
               />
-              <span class="mt-3 block text-sm font-semibold text-navy">
+              <span class="mt-3 block text-sm font-semibold text-white">
                 Próxima actividad · {upcoming.dateLabel}
               </span>
             </a>
@@ -142,13 +194,14 @@ const shadow = 'shadow-[0_24px_50px_-24px_rgba(13,27,54,0.55)]';
           <Image
             src={latestCover}
             alt={`Tapa de Imagen ${site.acronym} número ${latest.number}, ${latest.date}`}
-            widths={[320, 560]}
-            sizes="(max-width: 1024px) 60vw, 28vw"
+            style={coverTransitionStyle(latest.number)}
+            widths={[240, 360, 560]}
+            sizes="(max-width: 1024px) 45vw, 14rem"
             loading="eager"
             fetchpriority="high"
             class:list={['w-full rounded-xl', shadow]}
           />
-          <span class="mt-3 block text-sm font-semibold text-navy">
+          <span class="mt-3 block text-sm font-semibold text-white">
             Revista N.º {latest.number} · {latest.date}
           </span>
         </a>
@@ -201,17 +254,31 @@ const shadow = 'shadow-[0_24px_50px_-24px_rgba(13,27,54,0.55)]';
           recentAdvocacy.map((g) => {
             const SourceLink = g.source.href.startsWith('/') ? 'a' : ExternalLink;
             return (
-              <li class="grid gap-2 py-6 md:grid-cols-[9rem_1fr_16rem] md:items-baseline md:gap-8">
-                <p class="text-sm font-semibold text-muted">
+              <li class="grid gap-2 py-6 md:grid-cols-[9rem_1fr_16rem] md:items-start md:gap-8">
+                {/* items-start, not baseline: a thumbnail would set the row's baseline at its
+                  bottom edge. The 0.25rem matches the text-sm line to the text-xl title. */}
+                <p class="text-sm font-semibold text-muted md:pt-1">
                   <time datetime={g.date}>{dayMonthYear.format(new Date(g.date))}</time>
                 </p>
-                <div>
-                  <h3 class="text-xl leading-snug text-navy">{g.title}</h3>
-                  {g.by !== 'CEDA' && (
-                    <p class="mt-1 text-sm font-semibold text-orange-deep">{g.by}</p>
+                <div class="flex items-start gap-4">
+                  {g.photo && (
+                    <Image
+                      src={photoFor(g.photo.file, g.title)}
+                      alt={g.photo.alt}
+                      widths={[160, 320]}
+                      sizes="5rem"
+                      loading="lazy"
+                      class="size-20 shrink-0 rounded-lg object-cover"
+                    />
                   )}
+                  <div>
+                    <h3 class="text-xl leading-snug text-navy">{g.title}</h3>
+                    {g.by !== 'CEDA' && (
+                      <p class="mt-1 text-sm font-semibold text-orange-deep">{g.by}</p>
+                    )}
+                  </div>
                 </div>
-                <SourceLink href={g.source.href} class="link-underline text-sm text-muted">
+                <SourceLink href={g.source.href} class="link-underline text-sm text-muted md:pt-1">
                   Fuente: {g.source.label}
                 </SourceLink>
               </li>
@@ -249,7 +316,16 @@ const shadow = 'shadow-[0_24px_50px_-24px_rgba(13,27,54,0.55)]';
       <ul
         class="-mx-5 mt-12 flex snap-x snap-mandatory scroll-px-5 gap-6 overflow-x-auto px-5 pb-4 [&_.text-muted]:text-sky-2 [&_.text-navy]:text-white [&>li]:w-40 [&>li]:shrink-0 [&>li]:snap-start lg:[&>li]:w-[calc((100%-7.5rem)/6)]"
       >
-        {recentIssues.map((issue) => <IssueCard issue={issue} cover={coverFor(issue.cover)} />)}
+        {
+          recentIssues.map((issue) => (
+            <IssueCard
+              issue={issue}
+              cover={coverFor(issue.cover)}
+              morph={issue.number !== latest.number}
+              sizes="(min-width: 1024px) 11rem, 10rem"
+            />
+          ))
+        }
       </ul>
     </div>
   </section>
@@ -362,4 +438,5 @@ const shadow = 'shadow-[0_24px_50px_-24px_rgba(13,27,54,0.55)]';
       </div>
     </div>
   </section>
+  <script src="/js/hero-video.js" is:inline defer></script>
 </Base>

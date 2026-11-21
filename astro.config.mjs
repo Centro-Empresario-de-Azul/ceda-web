@@ -12,7 +12,9 @@ export default defineConfig({
   // Leave unset for real deploys so canonicals point at the production domain, site.origin.
   site: process.env.SITE_URL ?? site.origin,
   trailingSlash: 'never',
-  build: { format: 'file' },
+  // The one stylesheet is ~10 KB: inlining it saves a render-blocking round trip on
+  // mobile. The CSP allows it ('unsafe-inline' in style-src).
+  build: { format: 'file', inlineStylesheets: 'always' },
   integrations: [
     // Brand marks come from simple-icons, interface glyphs from lucide. Both are inlined
     // as SVG at build time, so no icon font and no client JS ship.
@@ -45,6 +47,8 @@ export default defineConfig({
           'megaphone',
           'calendar-days',
           'newspaper',
+          'pause',
+          'play',
           'handshake',
         ],
       },

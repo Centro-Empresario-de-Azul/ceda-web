@@ -54,7 +54,7 @@ export const subcommittees = z.array(subcommitteeSchema).parse([
   },
   {
     name: 'Centro Comercial a Cielo Abierto',
-    body: 'Trabaja en la puesta en valor del centro de Azul junto al municipio y en línea con la iniciativa de CAME. El proyecto tiene gerenta propia, Lorena Triviño, y una primera etapa de intervención sobre las calles Yrigoyen y San Martín.',
+    body: 'Trabaja en la puesta en valor del centro de Azul junto al municipio y en línea con la iniciativa de CAME. El proyecto tiene gerenta propia, Lorena Triviño. En octubre de 2026 CEDA y el Municipio firmaron el convenio para la nueva etapa de obras, que arranca después de las fiestas.',
   },
   {
     // CEDA does not sit on el Ente Mixto de Turismo; its role is articulating the private
@@ -103,7 +103,7 @@ export const foundationMembers = z
     'Municipalidad de Azul',
   ]);
 
-/* Benefits as published in Revista Imagen CEDA N.º 316. Only list — the home page teaser
+/* Benefits as published in Revista Imagen CEDA N.º 320. Only list — the home page teaser
    derives from `featured` below; a hardcoded teaser once kept advertising retracted ones. */
 // The home page shows the featured ones in a grid of up to six.
 export const MAX_FEATURED_BENEFITS = 6;
@@ -131,7 +131,7 @@ export const benefits = benefitsSchema.parse([
   },
   {
     name: 'Extracciones en la sede',
-    body: 'Extracciones en la sede: hasta $800.000 con Banco Provincia de Buenos Aires; otros bancos según su propio límite.',
+    body: 'Extraé en la sede hasta $600.000 con Banco Provincia de Buenos Aires. También podés pagar y extraer con QR de cualquier billetera virtual o con débito Visa o Mastercard de cualquier banco.',
     tag: 'Pagos',
     featured: true,
   },
@@ -152,6 +152,11 @@ export const benefits = benefitsSchema.parse([
     body: 'Envíos de bultos y correspondencia con 25% de descuento para socios.',
     tag: 'Logística',
     featured: true,
+  },
+  {
+    name: 'Corporativo telefónico',
+    body: 'Sumá tu línea al corporativo de CEDA y ahorrá hasta un 40% en el abono. Te asesoramos en la sede o por WhatsApp.',
+    tag: 'Servicios',
   },
   {
     name: 'TALA RRHH',

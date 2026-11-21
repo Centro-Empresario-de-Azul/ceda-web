@@ -27,6 +27,7 @@ Para probar los headers y los 404 como los sirve Cloudflare, usá `npx wrangler 
 ## Calidad
 
 ```bash
+npm test           # tests (Vitest)
 npm run lint       # ESLint sobre .astro, .ts y los scripts (incluye accesibilidad)
 npm run lint:fix   # arregla lo que se pueda solo
 npm run format     # Prettier sobre todo el proyecto
@@ -37,13 +38,18 @@ Los hooks de Git se instalan solos con `npm install` (`core.hooksPath` → `.git
 
 | Hook         | Qué corre                               |
 | ------------ | --------------------------------------- |
-| `pre-commit` | formato + lint + tipos — rápido         |
+| `pre-commit` | formato + lint + tipos + tests          |
 | `pre-push`   | build + chequeos sobre el HTML generado |
 
 El `pre-push` busca errores que el linter no puede ver porque producen código válido:
-palabras pegadas por el colapso de espacios de Astro (`solo.Desde`), los teléfonos
-viejos, links `bit.ly` y la frase "entidad gremial". También rechaza links externos
-escritos a mano en lugar de `<ExternalLink>`.
+
+- palabras pegadas por el colapso de espacios de Astro (`solo.Desde`),
+- los teléfonos viejos, links `bit.ly` y la frase "entidad gremial",
+- links internos o imágenes que no existen en el build,
+- un `view-transition-name` repetido en una página (cancela la animación de la tapa),
+- un `.DS_Store` en `public/`, que se publicaría.
+
+También rechaza links externos escritos a mano en lugar de `<ExternalLink>`.
 
 > `public/js/` se sirve **sin compilar**, así que ahí el linter limita la sintaxis a
 > ES2019. En `src/` no hace falta: lo compila Astro.
@@ -52,28 +58,34 @@ escritos a mano en lugar de `<ExternalLink>`.
 
 Casi todo el texto vive en módulos, no en el markup.
 
-| Qué querés cambiar                   | Dónde                       |
-| ------------------------------------ | --------------------------- |
-| Teléfono, correo, dirección, redes   | `src/site.ts`               |
-| Subcomisiones, Fundación, beneficios | `src/data/institutional.ts` |
-| Gestiones ante el municipio          | `src/data/advocacy.ts`      |
-| Ediciones de la revista              | `src/data/magazine.ts`      |
-| Charlas y jornadas                   | `src/data/events.ts`        |
-| Textos de una página puntual         | `src/pages/<página>.astro`  |
-| Fotos                                | `src/assets/img/`           |
+| Qué querés cambiar                              | Dónde                                                 |
+| ----------------------------------------------- | ----------------------------------------------------- |
+| Teléfono, correo, dirección, redes, lema        | `src/site.ts`                                         |
+| Subcomisiones, Fundación, beneficios, Comisión  | `src/data/institutional.ts`                           |
+| Gestiones                                       | `src/data/advocacy.ts`                                |
+| Ediciones de la revista                         | `src/data/magazine.ts`                                |
+| Charlas y jornadas                              | `src/data/events.ts`                                  |
+| Textos de una página puntual                    | `src/pages/<página>.astro`                            |
+| Fotos de las páginas                            | `src/assets/img/`                                     |
+| Fotos de las gestiones / afiches de actividades | `src/assets/img/advocacy/` · `src/assets/img/events/` |
 
-Cada gestión en `advocacy.ts` lleva su fuente. Si no hay fuente pública, no se publica.
+Cada gestión en `advocacy.ts` lleva su fuente y su fecha real. Si no hay fuente pública o
+no se sabe la fecha, no se publica todavía.
 
 Cada módulo se valida con **Zod** al compilar: si a una entrada le falta un campo o una
 fecha está mal escrita, el build falla y dice cuál es. No hace falta revisarlo a ojo.
 
 ### Publicar una edición de la revista
 
+Guardá el PDF **original** que manda CEDA en `~/develop/ceda-assets/revistas/` como
+`revista <número>.pdf` (fuera del repo: pesa ~60 MB) y corré:
+
 ```bash
-node scripts/prepare-magazine.mjs ~/Downloads/<archivo>.pdf 317
+node scripts/prepare-magazine.mjs ~/develop/ceda-assets/revistas/revista\ 320.pdf 320
 ```
 
-Usá el PDF **original** que manda CEDA. El script:
+Si CEDA manda una versión corregida de la misma edición, reemplazá el original y volvé a
+correrlo con `--force`: pisa lo generado antes. El script:
 
 - comprime el PDF para descargar (el original ronda los 58 MB, queda en ~2,5 MB),
 - extrae la tapa,
@@ -83,7 +95,12 @@ Usá el PDF **original** que manda CEDA. El script:
 
 Tarda ~30 segundos por edición. Después agregá la edición arriba de todo en
 `src/data/magazine.ts`, con la cantidad de páginas que indica el script (el build falla si
-no coinciden).
+no coinciden) y el título de la tapa.
+
+Por último, leé la edición y actualizá el resto del sitio con lo que traiga: los afiches de
+"Próximos eventos" van a `events.ts`, los cambios en "Nuestros servicios" y "Sumate al
+CEDA" a los beneficios y la cuota, y las actividades del propio CEDA a las gestiones. Los
+informes de CAME y las notas de otras instituciones no se publican como gestiones.
 
 El lector online muestra esas imágenes: no carga el PDF ni pdf.js. En el celular las
 páginas se pasan deslizando; en la compu se ven de a dos, como la revista impresa. Para
@@ -109,14 +126,49 @@ públicas, como el sitio; cuando ya no la necesites, podés borrarla.
 ### Publicar una charla o jornada
 
 Agregá la actividad en `src/data/events.ts` con la fecha, el horario y el lugar tal como
-figuran en el afiche, y guardá el afiche en `src/assets/img/events/`. Aparece
-automáticamente en el inicio y en `/programas`.
+figuran en el afiche, y guardá el afiche en `src/assets/img/events/`. Todas las
+actividades próximas aparecen en `/programas`; el inicio muestra la más cercana y cuenta
+las demás.
 
-No publiques el precio de la entrada ni la cantidad de oradores: cambian hasta último
-momento y la consulta va por WhatsApp.
+- Si el afiche sale de la revista, extraelo del PDF original con
+  `pdfimages -png -f <página> -l <página> <pdf> <prefijo>`: viene en su resolución real.
+- En `organiser` va quien firma el afiche. Muchas son de la **Subcomisión de Jóvenes**
+  (las de "Jóvenes en Movimiento"). Si coorganiza otra institución, va en `partners`.
+- Si es gratuita, marcala con `free: true`: el sitio dice "Entrada libre y gratuita".
+- No publiques el precio de la entrada ni la cantidad de oradores: cambian hasta último
+  momento y la consulta va por WhatsApp.
 
 > Una actividad desaparece sola cuando pasa la fecha, **pero recién en el próximo build**.
-> Volvé a publicar el sitio después de cada evento.
+> El sitio se vuelve a publicar solo todos los lunes (ver [Deploy](#deploy)); si querés que
+> desaparezca antes, publicalo a mano.
+
+### Fotos de las gestiones
+
+Una gestión puede llevar `photo` con el archivo en `src/assets/img/advocacy/` y un texto
+alternativo. Tiene que ser una foto de **esa** actividad, sacada de la revista que se cita
+(con `pdfimages`, como los afiches); si no hay, va sin foto. Alcanza con ~500 px de ancho:
+se muestra chica.
+
+### Video de la portada
+
+El fondo del inicio es un loop de 15 segundos con fotos de CEDA, hecho con HyperFrames.
+El proyecto está en `~/develop/ceda-assets/hero-video` (fuera del repo). Para cambiar las
+fotos o el orden, editá su `index.html`, renderizá y comprimí:
+
+```bash
+cd ~/develop/ceda-assets/hero-video
+npm run render -- --quality high -o renders/hero-master.mp4
+cd renders
+ffmpeg -i hero-master.mp4 -an -c:v libvpx-vp9 -crf 42 -b:v 0 hero.webm
+ffmpeg -i hero-master.mp4 -an -c:v libx264 -preset slow -crf 30 -movflags +faststart hero.mp4
+ffmpeg -i hero-master.mp4 -vframes 1 -q:v 4 hero-poster.jpg
+```
+
+Copiá los videos a `public/video/` con un nombre **nuevo** (`hero-<año>-<mes>.webm/.mp4`:
+se cachean para siempre, así que reusar el nombre dejaría el viejo en los navegadores),
+el póster a `src/assets/img/hero-video-poster.jpg`, y actualizá las rutas en
+`src/pages/index.astro`. Con "reducir movimiento" o ahorro de datos el video no se
+descarga y se ve el póster.
 
 ### Cambiar el logo
 
@@ -126,12 +178,30 @@ Regenera el logo, los favicons y los iconos de la PWA. Si cambiás el logo, corr
 
 ## Deploy
 
+El sitio está conectado a Cloudflare Workers Builds: **cada push a `main` lo publica**.
+Para publicar a mano desde la compu:
+
 ```bash
 npm run deploy
 ```
 
-Cloudflare Workers Builds corre solo el comando de deploy, así que `wrangler.jsonc` define
-un hook `build` que genera `dist/` antes de publicar.
+Workers Builds corre solo el comando de deploy, así que `wrangler.jsonc` define un hook
+`build` que genera `dist/` antes de publicar.
+
+### Deploy semanal
+
+El workflow _Weekly deploy_ vuelve a publicar el sitio todos los lunes a las 6 de la mañana,
+aunque nadie haya hecho push: así se van las actividades que ya pasaron. También se puede
+correr a mano desde la pestaña **Actions** (**Run workflow**). Para activarlo, una sola vez:
+
+1. En Cloudflare: **Workers & Pages → ceda-web → Settings → Builds → Deploy Hooks**, creá
+   un hook para la rama `main` y copiá la URL.
+2. En GitHub: **Settings → Secrets and variables → Actions → New repository secret**,
+   con el nombre `CLOUDFLARE_DEPLOY_HOOK_URL` y la URL como valor.
+
+La URL funciona como contraseña: no la pegues en ningún otro lado. GitHub pausa los
+workflows programados de un repo sin actividad durante 60 días; si pasa, reactivalo desde
+**Actions**.
 
 > En Cloudflare hay que dejar **Caching → Configuration → Browser Cache TTL** en
 > _"Respect Existing Headers"_. Si no, Cloudflare pisa los `Cache-Control` de `_headers`.
@@ -194,23 +264,20 @@ src/
   data/          Contenido en módulos tipados y validados con Zod
                  (institutional · advocacy · magazine · events)
   layouts/       Base.astro — head, nav, footer, schema
-  components/    SlashBand · MarkerCircle · PageHero · SectionHeader · ContactBand
+  components/    SlashBand · PageHero · SectionHeader · ContactBand
                  BusinessDirectory · ExternalLink · EventFeature · IssueCard
+  lib/           Lógica con sus tests; reader/ es el lector de la revista
   pages/         index · nosotros · programas · beneficios · revista · contacto · 404
-  assets/        img/ (fotos, con events/ y business-directory/) · brand/ (logo)
-                 magazine/ (tapas)
-  styles/        global.css — tokens de marca
-  site.ts        Identidad, contacto y navegación
+  assets/        img/ (fotos; events/ afiches, advocacy/ fotos de gestiones,
+                 business-directory/) · brand/ (logo) · magazine/ (tapas)
+  styles/        global.css — tokens de marca y transiciones
+  site.ts        Identidad, contacto, lema y navegación
 scripts/         Generadores de assets (logo, OG, revista)
-public/          Passthrough: _headers, site.webmanifest, img/, js/, revista/
+public/          Passthrough: _headers, site.webmanifest, img/, js/, revista/, video/
 dist/            Salida del build — lo que publica wrangler (gitignored)
+
+~/develop/ceda-assets/   Fuera del repo: revistas/ (PDF originales) y hero-video/
 ```
-
-## Pendiente
-
-- Horarios de atención al público presencial (solo está publicada la atención telefónica)
-- `/novedades`, cuando haya material verificado
-- Registro de `ceda.org.ar` y migración desde el dominio provisorio (ver [Dominio](#dominio))
 
 ## Contacto
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { eventEnd, pickUpcoming } from './events';
+import { eventEnd, events, moreEventsLabel, pickUpcoming, pickUpcomingAll } from './events';
 
 const at = (iso: string) => new Date(iso);
 
@@ -42,5 +42,42 @@ describe('pickUpcoming', () => {
 
   it('returns null when everything has passed', () => {
     expect(pickUpcoming([past], at('2026-09-25T12:00:00-03:00'))).toBeNull();
+  });
+});
+
+describe('pickUpcomingAll', () => {
+  const dinner = { id: 'dinner', startISO: '2026-11-27T21:00:00-03:00' };
+  const talk = { id: 'talk', startISO: '2026-12-01T19:30:00-03:00' };
+  const workshop = { id: 'workshop', startISO: '2026-11-28T13:30:00-03:00' };
+
+  it('lists every unfinished event, soonest first', () => {
+    expect(
+      pickUpcomingAll([talk, dinner, workshop], at('2026-11-21T12:00:00-03:00')).map((e) => e.id),
+    ).toEqual(['dinner', 'workshop', 'talk']);
+  });
+
+  it('drops the ones already over', () => {
+    expect(
+      pickUpcomingAll([talk, dinner, workshop], at('2026-11-29T00:30:00-03:00')).map((e) => e.id),
+    ).toEqual(['talk']);
+  });
+});
+
+describe('moreEventsLabel', () => {
+  it('says nothing when the named event is the only one', () => {
+    expect(moreEventsLabel(0)).toBe('');
+  });
+
+  it('counts the events behind the named one', () => {
+    expect(moreEventsLabel(1)).toBe(' · y una actividad más');
+    expect(moreEventsLabel(2)).toBe(' · y 2 actividades más');
+  });
+});
+
+describe('events', () => {
+  it('only marks co-organisers that are not CEDA itself', () => {
+    for (const e of events) {
+      expect(e.partners ?? [], e.title).not.toContain(e.organiser);
+    }
   });
 });

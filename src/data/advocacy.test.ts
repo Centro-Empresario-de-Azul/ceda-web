@@ -31,3 +31,19 @@ describe('advocacy', () => {
     }
   });
 });
+
+describe('advocacy photos', () => {
+  const withPhoto = (file: string, alt = 'Foto') => entry({ photo: { file, alt } });
+
+  it('keeps photos under src/assets/img/advocacy/', () => {
+    expect(entriesSchema.safeParse([withPhoto('advocacy/2026-10-22-convenio.jpg')]).success).toBe(
+      true,
+    );
+    expect(entriesSchema.safeParse([withPhoto('events/cep-2026.jpg')]).success).toBe(false);
+    expect(entriesSchema.safeParse([withPhoto('advocacy/../asamblea.jpg')]).success).toBe(false);
+  });
+
+  it('requires alt text', () => {
+    expect(entriesSchema.safeParse([withPhoto('advocacy/a.jpg', '')]).success).toBe(false);
+  });
+});

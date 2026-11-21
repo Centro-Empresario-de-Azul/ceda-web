@@ -8,6 +8,7 @@ import ExternalLink from '../components/ExternalLink.astro';
 import { site, pageTitle } from '../site';
 import { issues } from '../data/magazine';
 import { groupArchive } from '../lib/magazine-archive';
+import { coverTransitionStyle } from '../lib/cover-transition';
 import { coverFor } from '../lib/magazine-covers';
 
 const { latest, thisYear, pastYears } = groupArchive(issues);
@@ -30,6 +31,7 @@ const editionCount = (n: number) => `${n} ${n === 1 ? 'edición' : 'ediciones'}`
       <Image
         src={coverFor(latest.cover)}
         alt={`Tapa de Imagen ${site.acronym} número ${latest.number}, ${latest.date}`}
+        style={coverTransitionStyle(latest.number)}
         widths={[320, 560, 840]}
         sizes="(max-width: 768px) 70vw, 34vw"
         loading="eager"

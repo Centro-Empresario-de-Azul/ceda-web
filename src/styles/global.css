@@ -10,7 +10,7 @@
   --color-navy: #1c3a70;
   --color-navy-deep: #14284f;
   --color-navy-ink: #0d1b36;
-  /* Vivid brand orange — graphics only (slash band, marker circle, rules, borders).
+  /* Vivid brand orange — graphics only (slash band, rules, borders).
      Against white it reaches just 3.03:1, so it must never carry small text. */
   --color-orange: #ed7016;
   /* Accessible orange for text on light backgrounds and for filled buttons.
@@ -470,6 +470,30 @@
   }
   to {
     transform: none;
+  }
+}
+
+/* Cross-document view transitions: a short crossfade between pages, CSS only, so the CSP
+   is untouched. The header gets its own name so it holds still instead of fading. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  .site-header {
+    view-transition-name: site-header;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 180ms;
+  }
+
+  /* A cover growing into the reader's first page (src/lib/cover-transition.ts). Longer
+     than the crossfade so the morph reads as one movement. */
+  ::view-transition-group(*.issue-cover) {
+    animation-duration: 420ms;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 }
 

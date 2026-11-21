@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import SectionHeader from '../components/SectionHeader.astro';
@@ -9,12 +9,26 @@ import EventFeature from '../components/EventFeature.astro';
 import { site, pageTitle } from '../site';
 import asambleaImg from '../assets/img/asamblea.jpg';
 import heroImg from '../assets/img/reunion-sede.jpg';
-import { upcoming } from '../data/events';
+import { upcomingEvents } from '../data/events';
+import { posterFor } from '../lib/event-posters';
+import { previewSize } from '../lib/link-preview';
+
+// Shared on WhatsApp, the agenda previews as the next event's flyer rather than the site
+// card — that flyer is what people are passing the link around for.
+const next = upcomingEvents[0];
+const nextPoster = next && posterFor(next.poster, next.title);
+const ogImage = nextPoster && {
+  ...previewSize(nextPoster),
+  src: (await getImage({ src: nextPoster, width: previewSize(nextPoster).width, format: 'jpeg' }))
+    .src,
+  alt: `Afiche de ${next.title}, ${next.dateLabel} en ${next.venue}`,
+};
 ---
 
 <Base
   title={pageTitle('Programas e iniciativas')}
   description="Centro Comercial a Cielo Abierto, el padrón de comercios de Azul y Azul Mueve: los programas activos de CEDA."
+  ogImage={ogImage}
 >
   <PageHero
     eyebrow="Programas e iniciativas"
@@ -24,9 +38,17 @@ import { upcoming } from '../data/events';
   />
 
   {
-    upcoming && (
-      <section class="bg-navy py-20 md:py-24">
-        <EventFeature event={upcoming} detailed />
+    upcomingEvents.length > 0 && (
+      <section class="divide-y divide-white/10 bg-navy">
+        {upcomingEvents.map((event, i) => (
+          <div class="py-20 md:py-24">
+            <EventFeature
+              event={event}
+              detailed
+              eyebrow={i === 0 ? 'Próxima actividad' : 'También en agenda'}
+            />
+          </div>
+        ))}
       </section>
     )
   }

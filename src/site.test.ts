@@ -16,3 +16,10 @@ describe('affiliationsProse', () => {
     );
   });
 });
+
+describe('builtBy', () => {
+  it('credits CallvúTech with a link to its site', () => {
+    expect(site.builtBy.name).toBe('CallvúTech');
+    expect(site.builtBy.url).toBe('https://www.callvutech.com.ar');
+  });
+});

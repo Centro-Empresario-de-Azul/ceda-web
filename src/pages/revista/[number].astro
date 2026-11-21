@@ -6,6 +6,8 @@ import { Icon } from 'astro-icon/components';
 import { site, pageTitle } from '../../site';
 import { issues } from '../../data/magazine';
 import { coverFor } from '../../lib/magazine-covers';
+import { coverTransitionStyle } from '../../lib/cover-transition';
+import { previewSize } from '../../lib/link-preview';
 import {
   pageSetFor,
   pageSrcset,
@@ -24,8 +26,8 @@ export function getStaticPaths() {
 const { issue } = Astro.props;
 // The cover makes a far better link preview for an issue than the generic site card.
 const coverSource = coverFor(issue.cover);
-const cover = await getImage({ src: coverSource, width: 600, format: 'jpeg' });
-const coverHeight = Math.round((600 * coverSource.height) / coverSource.width);
+const coverSize = previewSize(coverSource);
+const cover = await getImage({ src: coverSource, width: coverSize.width, format: 'jpeg' });
 
 const pageSet = pageSetFor(issue.number);
 const pageCount = pageSet.ratios.length;
@@ -48,8 +50,7 @@ const pageLabel = (page: number) => `Página ${page} de ${pageCount}`;
   description={`Leé online la edición N.º ${issue.number} de Imagen ${site.acronym}: ${issue.headline}`}
   ogImage={{
     src: cover.src,
-    width: 600,
-    height: coverHeight,
+    ...coverSize,
     alt: `Tapa de Imagen ${site.acronym} número ${issue.number}, ${issue.date}`,
   }}
 >
@@ -119,6 +120,7 @@ const pageLabel = (page: number) => `Página ${page} de ${pageCount}`;
                   alt={`Página ${page}`}
                   loading={page <= 3 ? 'eager' : 'lazy'}
                   fetchpriority={page === 1 ? 'high' : undefined}
+                  style={page === 1 ? coverTransitionStyle(issue.number) : undefined}
                   decoding="async"
                   draggable="false"
                 />

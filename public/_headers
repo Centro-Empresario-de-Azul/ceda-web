@@ -43,6 +43,12 @@
 /revista/paginas/*
   Cache-Control: public, max-age=31536000, immutable
 
+# The home hero's background loop. Each render gets a new dated filename
+# (hero-<year>-<month>), so a published file never changes. Its source project lives in
+# ceda-assets/hero-video, not in this repo.
+/video/*
+  Cache-Control: public, max-age=31536000, immutable
+
 # Not fingerprinted, so a week rather than forever — stale-while-revalidate keeps repeat
 # visits instant while a replaced logo still propagates.
 /img/*

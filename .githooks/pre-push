@@ -70,6 +70,13 @@ for (const page of pages) {
   if (doc.includes("bit.ly")) fail(page + ": bit.ly shortener — link the destination directly");
   if (/entidad gremial/i.test(doc)) fail(page + ": CEDA is a cámara empresarial, not an entidad gremial");
 
+  // A view-transition-name used twice on one page makes the browser abandon the whole
+  // transition, silently — the cover-to-reader morph just stops happening.
+  const vtNames = [...doc.matchAll(/view-transition-name:\s*([\w-]+)/g)].map((m) => m[1]);
+  for (const name of new Set(vtNames.filter((n, i) => vtNames.indexOf(n) !== i))) {
+    fail(page + ": view-transition-name \"" + name + "\" used twice  (see src/lib/cover-transition.ts)");
+  }
+
   // Every internal link and asset must exist in the build: a PDF or page image that was
   // never generated still produces valid HTML that 404s.
   const refs = [...doc.matchAll(/\b(?:href|src)="(\/[^"]*)"/g)].map((m) => m[1]);

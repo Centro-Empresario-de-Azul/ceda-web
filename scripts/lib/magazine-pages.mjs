@@ -24,3 +24,11 @@ export function cleanPageText(text) {
     .replace(/\s+/g, ' ')
     .trim();
 }
+
+/** The page-meta JSON as the repo's Prettier config would write it, so the pre-commit
+    format check passes without a manual `prettier --write`. */
+export async function formatPageMeta(meta, filepath) {
+  const { format, resolveConfig } = await import('prettier');
+  const config = (await resolveConfig(filepath)) ?? {};
+  return format(JSON.stringify(meta), { ...config, filepath });
+}

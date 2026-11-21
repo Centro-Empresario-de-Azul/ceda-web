@@ -10,11 +10,15 @@ interface Props {
   event: CedaEvent;
   /** Home uses the compact intro; /programas carries the full detail. */
   detailed?: boolean;
+  eyebrow?: string;
 }
-const { event, detailed = false } = Astro.props;
+const { event, detailed = false, eyebrow = 'Próxima actividad' } = Astro.props;
 
 const poster = posterFor(event.poster, event.title);
 const schemaPoster = await getImage({ src: poster, width: 900, format: 'jpeg' });
+
+const organisers = [event.organiser, ...(event.partners ?? [])];
+const organisersProse = new Intl.ListFormat('es', { type: 'conjunction' }).format(organisers);
 
 const organizationId = `${site.origin}/#organizacion`;
 // Search engines surface dated events directly, so the event is described wherever it is
@@ -41,7 +45,7 @@ const eventSchema = {
       addressCountry: site.country,
     },
   },
-  organizer:
+  organizer: [
     event.organiser === site.acronym
       ? { '@id': organizationId }
       : {
@@ -49,13 +53,19 @@ const eventSchema = {
           name: event.organiser,
           parentOrganization: { '@id': organizationId },
         },
+    ...(event.partners ?? []).map((name: string) => ({ '@type': 'Organization', name })),
+  ],
+  ...(event.free && {
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: 0, priceCurrency: 'ARS' },
+  }),
   image: new URL(schemaPoster.src, Astro.site).href,
 };
 ---
 
 <div class="mx-auto grid max-w-6xl items-center gap-12 px-5 md:grid-cols-[1fr_0.72fr] md:gap-16">
   <div>
-    <p class="eyebrow text-orange-bright">Próxima actividad</p>
+    <p class="eyebrow text-orange-bright">{eyebrow}</p>
     <h2 class="display-tight mt-4 text-h2 text-white">{event.title}</h2>
     <p class="mt-3 text-lg font-semibold text-orange-bright">{event.tagline}</p>
 
@@ -111,13 +121,16 @@ const eventSchema = {
     }
 
     <ExternalLink href={site.whatsappUrl} class="btn-primary mt-8 inline-flex items-center gap-2">
-      Reservar mi lugar
+      {event.free ? 'Consultar por WhatsApp' : 'Reservar mi lugar'}
       <Icon name="lucide:arrow-right" class="size-5" aria-hidden="true" />
     </ExternalLink>
     <p class="mt-4 text-sm text-sky-2">
-      Más info, valor de la entrada e inscripciones por WhatsApp al {site.whatsappDisplay}.
-      Organiza:{' '}
-      {event.organiser}.
+      {
+        event.free
+          ? `Entrada libre y gratuita. Más info por WhatsApp al ${site.whatsappDisplay}.`
+          : `Más info, valor de la entrada e inscripciones por WhatsApp al ${site.whatsappDisplay}.`
+      }{' '}
+      {organisers.length > 1 ? 'Organizan' : 'Organiza'}: {organisersProse}.
     </p>
   </div>
 

@@ -20,7 +20,14 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { parseArgs } from './lib/magazine-args.mjs';
-import { PAGE_WIDTHS, cleanPageText, dpiFor, pageFile, pagesDir } from './lib/magazine-pages.mjs';
+import {
+  PAGE_WIDTHS,
+  cleanPageText,
+  dpiFor,
+  formatPageMeta,
+  pageFile,
+  pagesDir,
+} from './lib/magazine-pages.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -101,11 +108,10 @@ try {
   // fetched by the browser when someone searches.
   writeFileSync(
     metaOut,
-    JSON.stringify(
+    await formatPageMeta(
       { issue: Number(issue), widths: PAGE_WIDTHS, ratios: pages.map((p) => p.ratio) },
-      null,
-      2,
-    ) + '\n',
+      metaOut,
+    ),
   );
 
   console.log(
