@@ -44,6 +44,27 @@ export function readUploads(root) {
   return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {};
 }
 
+/** The manifest as written to disk: issues in numeric order, one per line. */
+export function serializeUploads(uploads) {
+  const sorted = Object.entries(uploads).sort(([a], [b]) => Number(a) - Number(b));
+  return `${JSON.stringify(Object.fromEntries(sorted), null, 2)}\n`;
+}
+
+/** Merges a CI upload receipt (issue → fingerprint) into the manifest, after checking
+    that the local files are the very ones CI uploaded. `current` gives a local
+    fingerprint. Returns the merged manifest, or an error for the first mismatch. */
+export function mergeReceipt(uploads, receipt, current) {
+  for (const [issue, uploaded] of Object.entries(receipt)) {
+    const local = current(issue);
+    if (local !== uploaded) {
+      return {
+        error: `Issue ${issue}: local files (${local}) differ from what CI uploaded (${uploaded}). Unzip the same run's artifact.`,
+      };
+    }
+  }
+  return { uploads: { ...uploads, ...receipt } };
+}
+
 /** dist/-relative paths of offloaded files, which must not ship as static assets. */
 export function offloadedFilesIn(dir) {
   return readdirSync(dir, { recursive: true })

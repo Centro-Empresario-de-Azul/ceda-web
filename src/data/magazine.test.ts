@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { issuesSchema } from './magazine';
+import { fromIssue, issuesSchema } from './magazine';
 
 const issue = (number: number, iso: string, over: Record<string, unknown> = {}) => ({
   number,
@@ -42,5 +42,18 @@ describe('issuesSchema', () => {
     expect(issuesSchema.safeParse([issue(317, '2026-08'), issue(318, '2026-09')]).success).toBe(
       false,
     );
+  });
+});
+
+describe('fromIssue', () => {
+  it('labels a citation with the issue and the month it was published', () => {
+    expect(fromIssue(296)).toEqual({
+      label: 'Revista Imagen CEDA N.º 296, octubre 2024',
+      href: '/revista/296',
+    });
+  });
+
+  it('refuses an issue that is not published', () => {
+    expect(() => fromIssue(1)).toThrow(/not published/);
   });
 });

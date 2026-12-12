@@ -38,3 +38,6 @@ public/revista/paginas/*.partial-*
 # scripts/upload-magazine.mjs. Page text (texto.json) stays in git; the build reads it.
 public/revista/*.pdf
 public/revista/paginas/*/*.webp
+
+# Upload receipts from the reduce-magazine artifact; --record merges them
+revista-*-upload.json

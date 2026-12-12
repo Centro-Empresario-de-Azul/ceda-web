@@ -1,6 +1,6 @@
 // Institutional advocacy. Every entry traces to a named public source — keep it that way.
 import { z } from 'zod';
-import { issues } from './magazine';
+import { fromIssue, issues } from './magazine';
 
 export const entrySchema = z.object({
   /** ISO date. Orders the list, and the displayed year is derived from it. */
@@ -39,16 +39,6 @@ export const entriesSchema = z.array(entrySchema).superRefine((list, ctx) => {
     }
   });
 });
-
-/** Cites a magazine issue, labelled with the month it was published. */
-export function fromIssue(number: number) {
-  const issue = issues.find((i) => i.number === number);
-  if (!issue) throw new Error(`Issue ${number} is not published`);
-  return {
-    label: `Revista Imagen CEDA N.º ${number}, ${issue.date.toLowerCase()}`,
-    href: `/revista/${number}`,
-  };
-}
 
 const entries = entriesSchema.parse([
   {
@@ -281,7 +271,7 @@ const entries = entriesSchema.parse([
   {
     title: 'Petitorio al intendente por la pandemia',
     date: '2021-05-26',
-    body: 'El presidente del CEDA, Federico García, y un grupo de comerciantes entregaron al intendente un petitorio. El Municipio descontó un bimestre de la tasa de Seguridad e Higiene a los comercios que no pudieron abrir durante los nueve días de aislamiento estricto, y la mitad a los que trabajaron a medias, y condonó hasta fin de año el uso del espacio público a bares y restaurantes.',
+    body: 'El presidente del CEDA, Federico García, y un grupo de comerciantes entregaron al intendente un petitorio. El Municipio anunció que descontaría un bimestre de la tasa de Seguridad e Higiene a los comercios que no pudieron abrir durante los nueve días de aislamiento estricto, y la mitad a los que trabajaron a medias, y que condonaría hasta fin de año el uso del espacio público a bares y restaurantes.',
     photo: {
       file: 'advocacy/2021-05-26-mayor-petition.jpg',
       alt: 'Reunión con barbijos alrededor de una mesa con un mapa del partido de Azul.',

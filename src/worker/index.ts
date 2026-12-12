@@ -44,6 +44,18 @@ function baseHeaders(pathname: string, object: R2ObjectLike): Headers {
 // R2 reports an unsatisfiable range by throwing; its message ends in the error code.
 const isInvalidRange = (error: unknown) => String(error).includes('10039');
 
+// R2 resolves "bytes=100-" and "bytes=-500" to an offset and length today, but its
+// R2Range type also allows an open end or a suffix; handle every shape.
+export function resolveRange({ range, size }: R2ObjectLike): { offset: number; length: number } {
+  if (!range) return { offset: 0, length: size };
+  if (range.suffix !== undefined) {
+    const length = Math.min(range.suffix, size);
+    return { offset: size - length, length };
+  }
+  const offset = range.offset ?? 0;
+  return { offset, length: range.length ?? size - offset };
+}
+
 export async function handle(request: Request, env: Env): Promise<Response> {
   const { pathname } = new URL(request.url);
   const method = request.method;
@@ -87,8 +99,7 @@ export async function handle(request: Request, env: Env): Promise<Response> {
     return new Response(null, { status: revalidating ? 304 : 412, headers });
   }
 
-  const offset = object.range?.offset ?? 0;
-  const length = object.range?.length ?? object.size;
+  const { offset, length } = resolveRange(object);
   if (length > 0 && length < object.size) {
     headers.set('Content-Range', `bytes ${offset}-${offset + length - 1}/${object.size}`);
     headers.set('Content-Length', String(length));

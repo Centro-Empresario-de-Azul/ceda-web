@@ -17,7 +17,7 @@ export const MAGAZINE_BUCKET = 'ceda-revista';
 // The heavy files live in R2, not in git or dist/: an issue's PDF and page images run
 // ~16MB, and 66 issues would push the repo past 1GB. Their URLs are unchanged — the
 // Worker answers them from the bucket under a key equal to the path without its slash.
-const OFFLOADED = /^\/revista\/(?:imagen-ceda-(\d+)-web\.pdf|paginas\/(\d+)\/\d{2}-\d+\.webp)$/;
+const OFFLOADED = /^\/revista\/(?:imagen-ceda-(\d+)-web\.pdf|paginas\/(\d+)\/\d{2,}-\d+\.webp)$/;
 
 /** The issue a URL path serves from R2, or null when the path is an ordinary asset. */
 export function offloadedIssue(pathname) {

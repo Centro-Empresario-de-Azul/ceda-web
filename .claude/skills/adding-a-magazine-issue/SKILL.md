@@ -41,7 +41,9 @@ original PDF attached. The `reduce-magazine` workflow renders it, uploads to R2 
 `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets), swaps the raw PDF on the
 release for the web PDF and cover, and leaves the site files as the run artifact
 `revista-<n>-sitio`. Unzip it at the repo root (`gh run download <run-id> -n
-revista-<n>-sitio`), then go on from step 4. Still file the original in step 1.
+revista-<n>-sitio`), run `node scripts/upload-magazine.mjs --record revista-<n>-upload.json`
+(merges the run's receipt into the manifest after checking the files match), then go on
+from step 4. Still file the original in step 1.
 
 **Improving page text** for published issues: change `scripts/lib/page-text.mjs` (with
 tests), then `node scripts/extract-magazine-text.mjs ~/develop/ceda-assets/revistas --all`

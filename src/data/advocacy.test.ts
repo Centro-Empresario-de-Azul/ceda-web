@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advocacy, entriesSchema, fromIssue } from './advocacy';
+import { advocacy, entriesSchema } from './advocacy';
 
 const entry = (over: Record<string, unknown> = {}) => ({
   date: '2026-08-31',
@@ -45,18 +45,5 @@ describe('advocacy photos', () => {
 
   it('requires alt text', () => {
     expect(entriesSchema.safeParse([withPhoto('advocacy/a.jpg', '')]).success).toBe(false);
-  });
-});
-
-describe('fromIssue', () => {
-  it('labels a citation with the issue and the month it was published', () => {
-    expect(fromIssue(296)).toEqual({
-      label: 'Revista Imagen CEDA N.º 296, octubre 2024',
-      href: '/revista/296',
-    });
-  });
-
-  it('refuses an issue that is not published', () => {
-    expect(() => fromIssue(1)).toThrow(/not published/);
   });
 });

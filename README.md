@@ -136,8 +136,10 @@ Si solo necesitás la versión reducida, GitHub la genera:
 El run también sube el PDF y las páginas a R2 (necesita los secrets del repo
 `CLOUDFLARE_API_TOKEN`, con permiso de escritura en R2, y `CLOUDFLARE_ACCOUNT_ID`), pero no
 publica nada en el sitio. Guarda además el artifact `revista-<número>-sitio`, con el PDF, la
-tapa, las páginas, el texto y `magazine-uploads.json` en sus rutas del repo: descomprimilo
-en la raíz y agregá la edición a `src/data/magazine.ts`. Las releases son
+tapa, las páginas y el texto en sus rutas del repo, más un recibo de la subida. Descomprimilo en
+la raíz (`gh run download <id-del-run> -n revista-<número>-sitio`), anotá la subida con
+`node scripts/upload-magazine.mjs --record revista-<número>-upload.json` (comprueba que los
+archivos son los que subió el run) y agregá la edición a `src/data/magazine.ts`. Las releases son
 públicas, como el sitio; cuando ya no la necesites, podés borrarla.
 
 ### Publicar una charla o jornada

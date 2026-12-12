@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { site } from '../site';
+import { fromIssue } from './magazine';
 
 /** Benefit categories, in filter order, with the icon each one shows. */
 export const benefitTags = {
@@ -219,11 +220,11 @@ export const membership = z
     ],
     fee: '$4.000',
     feePeriod: 'por mes',
-    feeSource: { label: 'Revista Imagen CEDA N.º 318, septiembre 2026', href: '/revista/318' },
+    feeSource: fromIssue(318),
   });
 
-// Where the 1930, 1952 and 1980 names and seat in the Historia section come from.
-// CEDA's own account (issue 296) comes first; it dates the name changes the press only approximated.
+// Where the Historia section's dates, names and seats come from. CEDA's own account
+// (issue 296) comes first: it dates the name changes (1946, 1975) the press only approximated.
 export const historySources = z
   .array(
     z.object({
@@ -232,7 +233,7 @@ export const historySources = z
     }),
   )
   .parse([
-    { label: 'Revista Imagen CEDA N.º 296, octubre 2024', href: '/revista/296' },
+    fromIssue(296),
     { label: 'Salidores', href: 'https://salidores.com/azul/ceda-centro-empresario-de-azul' },
     {
       label: 'El Tiempo, "Pasó en Azul un 24 de mayo"',

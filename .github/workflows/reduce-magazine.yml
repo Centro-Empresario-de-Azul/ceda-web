@@ -71,8 +71,8 @@ jobs:
         run: node scripts/prepare-magazine.mjs "$RUNNER_TEMP/raw.pdf" "${{ steps.issue.outputs.number }}" --force
 
       # The PDF and page images are served from R2. Needs repository secrets
-      # CLOUDFLARE_API_TOKEN (R2 write) and CLOUDFLARE_ACCOUNT_ID. Updates
-      # src/data/magazine-uploads.json, which the artifact carries back to the repo.
+      # CLOUDFLARE_API_TOKEN (R2 write) and CLOUDFLARE_ACCOUNT_ID. The artifact carries a
+      # receipt, not the manifest: at the tagged commit the manifest may be older than main's.
       - name: Upload to R2
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -82,9 +82,11 @@ jobs:
             echo "::error::Set the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets"
             exit 1
           fi
-          node scripts/upload-magazine.mjs "${{ steps.issue.outputs.number }}"
+          node scripts/upload-magazine.mjs "${{ steps.issue.outputs.number }}" \
+            --receipt "revista-${{ steps.issue.outputs.number }}-upload.json"
 
-      # Paths match the repo, so unzipping the artifact at the repo root puts every file in place.
+      # Paths match the repo, so unzipping the artifact at the repo root puts every file in
+      # place. Then: node scripts/upload-magazine.mjs --record revista-<n>-upload.json
       - uses: actions/upload-artifact@v4
         with:
           name: revista-${{ steps.issue.outputs.number }}-sitio
@@ -93,7 +95,7 @@ jobs:
             public/revista/paginas/${{ steps.issue.outputs.number }}/
             src/assets/magazine/cover-${{ steps.issue.outputs.number }}.jpg
             src/data/magazine-pages/${{ steps.issue.outputs.number }}.json
-            src/data/magazine-uploads.json
+            revista-${{ steps.issue.outputs.number }}-upload.json
 
       - name: Replace the raw PDF on the release
         env:
