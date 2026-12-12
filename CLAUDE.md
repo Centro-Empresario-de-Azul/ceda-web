@@ -138,7 +138,10 @@ until the next build — the Monday rebuild, or a manual deploy to drop it soone
 - The magazine misspells three board members: they are **Martha Marquís**, **Silvio
   Ciuffardi** and **Raúl Nóbili** (in full Raúl Guido Nóbili; the site uses the short form). It also
   misspells the municipal official **Nicolás Tumminaro** (in full Nicolás Emilio Tumminaro) as
-  "Tuminaro".
+  "Tuminaro". Confirmed as printed on the site, though they look like typos: **Rubén
+  Juménez** (not Jiménez), **Federico Belleza** (not Bellezza), **Cristian Severiens**,
+  **Clotilde Benéitez** and **Carlos Cappelletti** (FEBA). Gustavo Del Curto (CEDA board) and
+  Manuel del Curto (Sociedad Rural, Fundación) are different people.
 
 ## Brand
 
