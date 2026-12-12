@@ -3,7 +3,7 @@
 // running pdf.js in the browser. Render from CEDA's original PDF: the -web copy is
 // downsampled to 150dpi and would blur the widest size.
 // Usage: node scripts/render-magazine-pages.mjs <source.pdf> <issue-number> [--force]
-// Requires poppler (brew install poppler) for pdftoppm, pdftotext and pdfinfo.
+// Requires poppler and tesseract with Spanish (brew install poppler tesseract tesseract-lang).
 
 import { execFileSync, spawnSync } from 'node:child_process';
 import {
@@ -15,19 +15,13 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { availableParallelism, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { parseArgs } from './lib/magazine-args.mjs';
-import {
-  PAGE_WIDTHS,
-  cleanPageText,
-  dpiFor,
-  formatPageMeta,
-  pageFile,
-  pagesDir,
-} from './lib/magazine-pages.mjs';
+import { PAGE_WIDTHS, dpiFor, formatPageMeta, pageFile, pagesDir } from './lib/magazine-pages.mjs';
+import { extractPageText, mapLimit, textToolsProblem } from './lib/page-text-io.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -41,11 +35,13 @@ if (args.error) fail(args.error);
 const { issue, force } = args;
 const src = resolve(args.source);
 
-for (const tool of ['pdftoppm', 'pdftotext', 'pdfinfo']) {
+for (const tool of ['pdftoppm', 'pdfinfo']) {
   if (spawnSync(tool, ['-v']).error?.code === 'ENOENT') {
     fail(`${tool} not found. Install poppler: brew install poppler`);
   }
 }
+const textProblem = textToolsProblem();
+if (textProblem) fail(textProblem);
 
 const outDir = join(root, 'public', pagesDir(issue));
 const metaOut = join(root, 'src/data/magazine-pages', `${issue}.json`);
@@ -89,13 +85,12 @@ try {
         .toFile(join(staging, pageFile(page, target)));
       bytes += info.size;
     }
-    const text = execFileSync(
-      'pdftotext',
-      ['-f', String(page), '-l', String(page), '-enc', 'UTF-8', src, '-'],
-      { encoding: 'utf8' },
-    );
-    pages.push({ page, ratio: +(height / width).toFixed(4), text: cleanPageText(text) });
+    pages.push({ page, ratio: +(height / width).toFixed(4) });
   }
+  const texts = await mapLimit(rasters, availableParallelism(), (raster, i) =>
+    extractPageText(src, i + 1, join(tmp, raster)),
+  );
+  texts.forEach((text, i) => (pages[i].text = text));
 
   writeFileSync(
     join(staging, 'texto.json'),

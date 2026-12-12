@@ -32,7 +32,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ghostscript poppler-utils
+          sudo apt-get install -y -qq ghostscript poppler-utils tesseract-ocr tesseract-ocr-spa
           npm ci --ignore-scripts
 
       - name: Read issue number

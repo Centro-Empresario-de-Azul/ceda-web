@@ -18,16 +18,6 @@ export {
   pagesDir,
 } from './magazine-paths.mjs';
 
-/** Collapses pdftotext output to searchable prose: hyphenated line breaks rejoined, runs
-    of whitespace folded to single spaces. */
-export function cleanPageText(text) {
-  return text
-    .replace(/\f/g, '')
-    .replace(/(\p{L})-\n(\p{Ll})/gu, '$1$2')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
 /** The page-meta JSON as the repo's Prettier config would write it, so the pre-commit
     format check passes without a manual `prettier --write`. */
 export async function formatPageMeta(meta, filepath) {

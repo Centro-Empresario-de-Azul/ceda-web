@@ -13,7 +13,8 @@ Las convenciones del proyecto están en [`CLAUDE.md`](./CLAUDE.md).
 ## Empezar
 
 Requiere **Node ≥ 22.12** (lo pide Astro 7; hay un `.nvmrc` con la versión que usamos) y,
-solo para preparar revistas, **Ghostscript** y **Poppler** (`brew install ghostscript poppler`).
+solo para preparar revistas, **Ghostscript**, **Poppler** y **Tesseract** con español
+(`brew install ghostscript poppler tesseract tesseract-lang`).
 
 ```bash
 npm install

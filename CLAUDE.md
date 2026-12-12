@@ -30,6 +30,10 @@ Asset generators, run by hand when a source changes — they overwrite files in 
   The `reduce-magazine` workflow runs it in CI for a release tagged `revista-<number>`
 - `node scripts/upload-magazine.mjs <number...> | --all` — sends an issue's web PDF and
   page images to R2 and records it in `src/data/magazine-uploads.json`
+- `node scripts/extract-magazine-text.mjs <dir> <number...> | --all` — rebuilds published
+  issues' `texto.json` from the originals in `<dir>` after a change to
+  `scripts/lib/page-text.mjs`. The text layer is kept where sound; OCR (tesseract, Spanish)
+  adds image-only flyers and ads and restores ligatures some fonts lose ("par ciparon").
 
 ## A new magazine issue
 
@@ -131,8 +135,10 @@ until the next build — the Monday rebuild, or a manual deploy to drop it soone
 - CEDA does **not** sit on the Ente Mixto de Turismo (EMTUR) — _Mixto_, even where a
   magazine prints _Municipal_. It hosts meetings and articulates the private side of the
   offer.
-- The magazine misspells two board members: they are **Martha Marquís** and **Silvio
-  Ciuffardi**.
+- The magazine misspells three board members: they are **Martha Marquís**, **Silvio
+  Ciuffardi** and **Raúl Nóbili** (in full Raúl Guido Nóbili; the site uses the short form). It also
+  misspells the municipal official **Nicolás Tumminaro** (in full Nicolás Emilio Tumminaro) as
+  "Tuminaro".
 
 ## Brand
 

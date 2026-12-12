@@ -359,7 +359,7 @@ const entries = entriesSchema.parse([
   {
     title: 'Ventanilla única de habilitación',
     date: '2024-05-02',
-    body: 'En el CEDA, el secretario de Desarrollo, Nicolás Tuminaro, y su equipo trabajaron con integrantes de la comisión directiva en la organización de una ventanilla única para las habilitaciones comerciales.',
+    body: 'En el CEDA, el secretario de Desarrollo, Nicolás Tumminaro, y su equipo trabajaron con Ramiro Layús, Federico García, Aldo Rossi y Raúl Nóbili en la organización de una ventanilla única para las habilitaciones comerciales.',
     source: fromIssue(291),
   },
   {
@@ -405,7 +405,7 @@ const entries = entriesSchema.parse([
   {
     title: 'Ordenanza del Instituto Mixto de Turismo',
     date: '2024-10-22',
-    body: 'La Subcomisión de Turismo del CEDA consensuó con el secretario de Producción, Nicolás Tuminaro, y el director de Turismo, Pedro Stancanelli, las modificaciones que venía proponiendo al proyecto de ordenanza del Instituto Mixto de Turismo de Azul.',
+    body: 'La Subcomisión de Turismo del CEDA consensuó con el secretario de Producción, Nicolás Tumminaro, y el director de Turismo, Pedro Stancanelli, las modificaciones que venía proponiendo al proyecto de ordenanza del Instituto Mixto de Turismo de Azul.',
     photo: {
       file: 'advocacy/2024-10-22-tourism-board.jpg',
       alt: 'Integrantes de la Subcomisión de Turismo y funcionarios alrededor de una mesa, en una selfie.',

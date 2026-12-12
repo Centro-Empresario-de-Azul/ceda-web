@@ -23,16 +23,47 @@ so do them in order and never push between them.
    (CreationDate, Pages) and diff `pdftotext` output. A later export of the same issue
    usually wins (it is what went to print); keep the replaced one beside it, renamed.
 2. **Render:** `node scripts/prepare-magazine.mjs "<original>" <n>` (`--force` to redo).
-   Needs `npm ci` first (sharp) and `brew install ghostscript poppler`. ~1 min per issue;
+   Needs `npm ci` first (sharp) and `brew install ghostscript poppler tesseract tesseract-lang`
+   (page text merges the PDF text layer with Spanish OCR). ~1 min per issue;
    for a batch, loop in the background — one at a time, they are CPU-heavy.
 3. **Upload:** `node scripts/upload-magazine.mjs <n...>` (or `--all`). Uses wrangler auth.
    It refuses an issue with missing renders and records fingerprints only on success.
    Re-run it after any `--force` re-render — `pre-push` compares fingerprints.
 4. **Catalogue:** prepend to `src/data/magazine.ts`, newest first by `iso`, `pages` from
    the script output. See "Reading the cover" below.
-5. **Content pass** (new issues only, see CLAUDE.md): events from flyers, benefits and fee,
-   `advocacy` for CEDA's own activities. Old back-filled issues: skip unless asked.
+5. **Content pass** (see CLAUDE.md and "Mining an issue for content" below): events from
+   flyers, benefits and fee, `advocacy` for CEDA's own activities. Back-filled issues
+   too when asked; they hold years of advocacy the site lacked.
 6. `npm test && npm run build`, commit, push. The push deploys.
+
+**From CI instead of steps 2–3:** publish a GitHub release tagged `revista-<n>` with the
+original PDF attached. The `reduce-magazine` workflow renders it, uploads to R2 (needs the
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets), swaps the raw PDF on the
+release for the web PDF and cover, and leaves the site files as the run artifact
+`revista-<n>-sitio`. Unzip it at the repo root (`gh run download <run-id> -n
+revista-<n>-sitio`), then go on from step 4. Still file the original in step 1.
+
+**Improving page text** for published issues: change `scripts/lib/page-text.mjs` (with
+tests), then `node scripts/extract-magazine-text.mjs ~/develop/ceda-assets/revistas --all`
+(~1 min per issue, parallel). Text is in git, so no re-upload. OCR adds ad and flyer
+text, so `texto.json` mentions advertisers; that is expected.
+
+## Mining an issue for content
+
+- Search `public/revista/paginas/<n>/texto.json`, then **look at the page** (render
+  `paginas/<n>/<pp>-1080.webp`): headings, flyers and dates often live only in images.
+- An `advocacy` entry needs a day-exact date printed in the issue (`z.iso.date()`). Month
+  only, "ayer" without a dateline, or an invitation to something not reported later:
+  it waits. Cite it with `fromIssue(<n>)`, never a hand-written label.
+- Credit whoever ran it (`by: 'Fundación CEDA'` when the Fundación did). Skip press and
+  CAME reports, political acts and mere attendance.
+- When agents mine issues, have them return the quote and page for every claim, then grep
+  each quote in `texto.json` yourself before writing.
+- Photos: `pdfimages -png -f <p> -l <p>` on the **original** (without `-png` most come out
+  as PPM, which sharp can't read). Build a contact sheet to choose, confirm against the
+  page render that the photo belongs to that article, and save it to
+  `src/assets/img/advocacy/<yyyy-mm-dd>-<slug>.jpg` at most 1000px wide. Crop out any
+  flyer that prints a retired phone number.
 
 ## Reading the cover
 
