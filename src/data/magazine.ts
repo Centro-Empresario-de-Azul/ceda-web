@@ -679,3 +679,13 @@ export const issues = issuesSchema.parse([
 ]);
 
 export const latest = issues[0];
+
+/** Cites a magazine issue, labelled with the month it was published. */
+export function fromIssue(number: number) {
+  const issue = issues.find((i) => i.number === number);
+  if (!issue) throw new Error(`Issue ${number} is not published`);
+  return {
+    label: `Revista Imagen CEDA N.º ${number}, ${issue.date.toLowerCase()}`,
+    href: `/revista/${number}`,
+  };
+}

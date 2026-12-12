@@ -2,13 +2,21 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { devRedirect, fingerprint, issueObjects, offloadedFilesIn } from './magazine-offload.mjs';
+import {
+  devRedirect,
+  fingerprint,
+  issueObjects,
+  mergeReceipt,
+  offloadedFilesIn,
+  serializeUploads,
+} from './magazine-offload.mjs';
 import { offloadedContentType, offloadedIssue } from './magazine-pages.mjs';
 
 describe('offloaded paths', () => {
   it('recognises an issue PDF and its page images', () => {
     expect(offloadedIssue('/revista/imagen-ceda-320-web.pdf')).toBe(320);
     expect(offloadedIssue('/revista/paginas/255/03-1080.webp')).toBe(255);
+    expect(offloadedIssue('/revista/paginas/255/100-1080.webp'), 'page 100').toBe(255);
   });
 
   it('leaves everything else to static assets', () => {
@@ -120,5 +128,23 @@ describe('devRedirect', () => {
   it('ignores every other path', () => {
     expect(run('/revista/2').next).toHaveBeenCalled();
     expect(run('/revista/paginas/2/texto.json').next).toHaveBeenCalled();
+  });
+});
+
+describe('upload receipts', () => {
+  it('writes the manifest in numeric issue order', () => {
+    expect(serializeUploads({ 320: 'c', 99: 'a', 255: 'b' })).toBe(
+      '{\n  "99": "a",\n  "255": "b",\n  "320": "c"\n}\n',
+    );
+  });
+
+  it('merges a receipt into the current manifest without dropping other issues', () => {
+    const merged = mergeReceipt({ 255: 'old', 300: 'x' }, { 321: 'new' }, () => 'new');
+    expect(merged).toEqual({ uploads: { 255: 'old', 300: 'x', 321: 'new' } });
+  });
+
+  it('refuses a receipt whose files are not the ones on disk', () => {
+    const merged = mergeReceipt({}, { 321: 'uploaded' }, () => 'different');
+    expect(merged.error).toMatch(/Issue 321/);
   });
 });

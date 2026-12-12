@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import { handle, type Env, type R2ObjectLike } from './index';
+import { handle, resolveRange, type Env, type R2ObjectLike } from './index';
 
 const BYTES = new TextEncoder().encode('0123456789');
 const uploaded = new Date('2026-12-12T12:00:00Z');
 
-// Mimics R2: parses a single "bytes=a-b" Range header, honours If-None-Match, and throws
+// Mimics R2: parses a single "bytes=a-b" Range header, honours If-None-Match and If-Match, and throws
 // error 10039 for a range past the end.
 function bucket(objects: Record<string, Uint8Array>) {
   const meta = (data: Uint8Array): R2ObjectLike => ({
@@ -18,6 +18,8 @@ function bucket(objects: Record<string, Uint8Array>) {
       const data = objects[key];
       if (!data) return null;
       if (options?.onlyIf?.get('If-None-Match') === '"etag-1"') return meta(data);
+      const ifMatch = options?.onlyIf?.get('If-Match');
+      if (ifMatch && ifMatch !== '"etag-1"') return meta(data);
       const match = /^bytes=(\d+)-(\d*)$/.exec(options?.range?.get('Range') ?? '');
       if (!match) return { ...meta(data), body: new Blob([data]).stream() };
       const start = Number(match[1]);
@@ -130,5 +132,49 @@ describe('magazine Worker', () => {
     const { e, assets } = env({ [PDF]: BYTES });
     await handle(req(PDF, { method: 'POST' }), e);
     expect(assets).toHaveBeenCalledOnce();
+  });
+
+  it('answers a failed If-Match with 412', async () => {
+    const { e } = env({ [PDF]: BYTES });
+    const res = await handle(req(PDF, { headers: { 'If-Match': '"etag-0"' } }), e);
+    expect(res.status).toBe(412);
+    expect(res.body).toBeNull();
+  });
+
+  it('answers a suffix range R2 echoes back unresolved', async () => {
+    const e: Env = {
+      ASSETS: { fetch: vi.fn() },
+      MAGAZINE: {
+        head: vi.fn(),
+        get: vi.fn(async () => ({
+          size: 10,
+          httpEtag: '"etag-1"',
+          uploaded,
+          range: { suffix: 3 },
+          body: new Blob(['789']).stream(),
+        })),
+      },
+    };
+    const res = await handle(req(PDF, { headers: { Range: 'bytes=-3' } }), e);
+    expect(res.status).toBe(206);
+    expect(res.headers.get('Content-Range')).toBe('bytes 7-9/10');
+    expect(res.headers.get('Content-Length')).toBe('3');
+  });
+});
+
+describe('resolveRange', () => {
+  const object = (range?: R2ObjectLike['range']): R2ObjectLike => ({
+    size: 10,
+    httpEtag: '"e"',
+    uploaded,
+    range,
+  });
+
+  it('resolves every R2Range shape to an offset and length', () => {
+    expect(resolveRange(object())).toEqual({ offset: 0, length: 10 });
+    expect(resolveRange(object({ offset: 2, length: 3 }))).toEqual({ offset: 2, length: 3 });
+    expect(resolveRange(object({ offset: 4 }))).toEqual({ offset: 4, length: 6 });
+    expect(resolveRange(object({ suffix: 3 }))).toEqual({ offset: 7, length: 3 });
+    expect(resolveRange(object({ suffix: 50 }))).toEqual({ offset: 0, length: 10 });
   });
 });

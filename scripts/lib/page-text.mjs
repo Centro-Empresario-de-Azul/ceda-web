@@ -25,8 +25,9 @@ export function cleanPageText(text) {
         /(?<![\p{L}\p{N}])(?:\p{Lu}(?: \p{Lu}){4,}|\p{L}(?: \p{Ll}){4,})(?![\p{L}\p{N}])/gu,
         (m) => m.replace(/ /g, ''),
       )
-      // A hyphenated line break that came out as a space: "Funda- ción".
-      .replace(/(\p{L})- (\p{Ll})/gu, '$1$2')
+      // A hyphenated line break that came out as a space: "Funda- ción". Lowercase on both
+      // sides and not before a one-letter word, so "pre- y posventa" and "CEDA- con" stay.
+      .replace(/(\p{Ll})- (\p{Ll}{2})/gu, '$1$2')
       .trim()
   );
 }

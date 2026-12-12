@@ -14,6 +14,8 @@ describe('cleanPageText', () => {
 
   it('rejoins a hyphenated break that came out as a space', () => {
     expect(cleanPageText('la Funda- ción')).toBe('la Fundación');
+    expect(cleanPageText('pre- y posventa')).toBe('pre- y posventa');
+    expect(cleanPageText('CEDA- con sede')).toBe('CEDA- con sede');
   });
 
   it('closes up letter-spaced display type but not one-letter words', () => {
