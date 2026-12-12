@@ -51,8 +51,8 @@ have them record _where_ each fact came from. Then verify every flag yourself.
   → join them ("… y convocatoria a Asamblea General Ordinaria"). Greeting covers keep the
   greeting ("Felices fiestas, con optimismo y solidaridad").
 - **Spell it right even when the cover doesn't:** accents (RENOVACION → Renovación,
-  Angel → Ángel, DIA → Día), «comillas», ordinal indicators not the degree sign (1º de
-  mayo, 1ª Ronda), months lowercase mid-sentence (12 de octubre), lowercase after a colon,
+  Angel → Ángel, DIA → Día), «comillas», ordinals as the rest of the site writes them (1.º de
+  mayo, 2.ª Ronda — never the degree sign), months lowercase mid-sentence (12 de octubre), lowercase after a colon,
   holidays as proper names (Día del Niño, Año Nuevo). The magazine's known name
   misspellings are listed in CLAUDE.md.
 

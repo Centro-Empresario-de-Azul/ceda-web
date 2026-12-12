@@ -223,13 +223,22 @@ export const membership = z
   });
 
 // Where the 1930, 1952 and 1980 names and seat in the Historia section come from.
-export const historySources = z.array(z.object({ label: z.string().min(1), href: z.url() })).parse([
-  { label: 'Salidores', href: 'https://salidores.com/azul/ceda-centro-empresario-de-azul' },
-  {
-    label: 'El Tiempo, "Pasó en Azul un 24 de mayo"',
-    href: 'https://www.diarioeltiempo.com.ar/nota-paso-en-azul-un-24-de-mayo-205564',
-  },
-]);
+// CEDA's own account (issue 296) comes first; it dates the name changes the press only approximated.
+export const historySources = z
+  .array(
+    z.object({
+      label: z.string().min(1),
+      href: z.union([z.url(), z.string().startsWith('/revista/')]),
+    }),
+  )
+  .parse([
+    { label: 'Revista Imagen CEDA N.º 296, octubre 2024', href: '/revista/296' },
+    { label: 'Salidores', href: 'https://salidores.com/azul/ceda-centro-empresario-de-azul' },
+    {
+      label: 'El Tiempo, "Pasó en Azul un 24 de mayo"',
+      href: 'https://www.diarioeltiempo.com.ar/nota-paso-en-azul-un-24-de-mayo-205564',
+    },
+  ]);
 
 // From the founding date and the sources in historySources.
 export const historyMilestones = z
@@ -239,10 +248,11 @@ export const historyMilestones = z
     { year: String(site.founded), text: `Se funda la ${site.foundingName}.` },
     { year: '1930', text: 'La Liga funciona en Av. 25 de Mayo 733.' },
     {
-      year: '1952',
-      text: 'Se la conoce como Centro de Comerciantes, Industriales y Propietarios de Azul.',
+      year: '1946',
+      text: 'Una reforma del estatuto la convierte en Centro de Comerciantes e Industriales y Propietarios de Azul.',
     },
-    { year: '1980', text: `Ya lleva el nombre de ${site.name}.` },
+    { year: '1975', text: `El 8 de noviembre adopta el nombre de ${site.name}.` },
+    { year: '1994', text: 'Nace la Fundación CEDA.' },
     { year: 'Hoy', text: `Su sede está en ${site.street}.` },
   ]);
 

@@ -54,9 +54,11 @@ const dayMonth = new Intl.DateTimeFormat('es-AR', {
           el nombre de {site.foundingName}.
         </p>
         <p>
-          En 1930 la Liga funcionaba en Av. 25 de Mayo 733. Hacia 1952 se la conocía como Centro de
-          Comerciantes, Industriales y Propietarios de Azul, y en 1980 ya llevaba el nombre de
-          {' '}{site.name}. Hoy tiene su sede en {site.street}.
+          En 1930 la Liga funcionaba en Av. 25 de Mayo 733. En 1946, bajo la presidencia de Ramón
+          Corrales, una reforma del estatuto la convirtió en Centro de Comerciantes e Industriales y
+          Propietarios de Azul, y el 8 de noviembre de 1975 adoptó el nombre de {site.name}, para
+          reunir en una sola denominación a comerciantes, industriales y empresas de servicios. Hoy
+          tiene su sede en {site.street}.
         </p>
         <p class="text-sm">
           Fuentes:{' '}
@@ -64,9 +66,15 @@ const dayMonth = new Intl.DateTimeFormat('es-AR', {
             historySources.map((src, i) => (
               <>
                 {i > 0 && ' · '}
-                <ExternalLink href={src.href} class="link-underline">
-                  {src.label}
-                </ExternalLink>
+                {src.href.startsWith('/') ? (
+                  <a href={src.href} class="link-underline">
+                    {src.label}
+                  </a>
+                ) : (
+                  <ExternalLink href={src.href} class="link-underline">
+                    {src.label}
+                  </ExternalLink>
+                )}
               </>
             ))
           }

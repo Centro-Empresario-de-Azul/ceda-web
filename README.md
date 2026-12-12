@@ -107,7 +107,7 @@ nunca muestra una edición sin sus páginas.
 
 Después agregá la edición arriba de todo en `src/data/magazine.ts`, con la cantidad de
 páginas que indica el script (el build falla si no coinciden) y el título de la tapa, con
-la ortografía corregida (tildes, «comillas», ordinales 1º/1ª) aunque la tapa la tenga mal.
+la ortografía corregida (tildes, «comillas», ordinales 1.º/2.ª) aunque la tapa la tenga mal.
 Si la tapa trae un error de número o no trae el mes, verificá con las páginas de adentro y
 la fecha del PDF (`pdfinfo`), y dejá un comentario en la entrada explicando la decisión.
 

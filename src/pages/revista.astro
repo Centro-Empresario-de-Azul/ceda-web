@@ -86,7 +86,9 @@ const editionCount = (n: number) => `${n} ${n === 1 ? 'edición' : 'ediciones'}`
           {thisYear.length > 0 && (
             <>
               <h3 class="mt-6 text-lg text-navy">{latest.iso.slice(0, 4)}</h3>
-              <ul class="-mx-5 mt-6 flex snap-x snap-mandatory scroll-px-5 gap-6 overflow-x-auto px-5 pb-4 [&>li]:w-40 [&>li]:shrink-0 [&>li]:snap-start sm:[&>li]:w-52">
+              {/* A swipeable strip on phones; on wide screens the same 4-column grid as
+                  the years below, so no issue of the year hides off-screen. */}
+              <ul class="-mx-5 mt-6 flex snap-x snap-mandatory scroll-px-5 gap-6 overflow-x-auto px-5 pb-4 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0 [&>li]:w-40 [&>li]:shrink-0 [&>li]:snap-start sm:[&>li]:w-52 lg:[&>li]:w-auto">
                 {thisYear.map((issue) => (
                   <IssueCard issue={issue} cover={coverFor(issue.cover)} />
                 ))}
