@@ -32,6 +32,12 @@ describe('issuesSchema', () => {
     expect(issuesSchema.safeParse([wrongPdf]).success).toBe(false);
   });
 
+  it('rejects an issue whose files were never uploaded to R2', () => {
+    const result = issuesSchema.safeParse([issue(9999, '2026-09')]);
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0].message).toMatch(/upload-magazine\.mjs 9999/);
+  });
+
   it('rejects issues out of order', () => {
     expect(issuesSchema.safeParse([issue(317, '2026-08'), issue(318, '2026-09')]).success).toBe(
       false,

@@ -33,3 +33,8 @@ Thumbs.db
 
 # Interrupted magazine page renders (scripts/render-magazine-pages.mjs)
 public/revista/paginas/*.partial-*
+
+# Magazine web PDFs and page images: served from R2, uploaded by
+# scripts/upload-magazine.mjs. Page text (texto.json) stays in git; the build reads it.
+public/revista/*.pdf
+public/revista/paginas/*/*.webp

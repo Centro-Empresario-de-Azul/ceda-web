@@ -93,9 +93,23 @@ correrlo con `--force`: pisa lo generado antes. El script:
   `public/revista/paginas/<número>/`, más el texto de cada página (`texto.json`) para el
   buscador, y guarda las proporciones en `src/data/magazine-pages/<número>.json`.
 
-Tarda ~30 segundos por edición. Después agregá la edición arriba de todo en
-`src/data/magazine.ts`, con la cantidad de páginas que indica el script (el build falla si
-no coinciden) y el título de la tapa.
+Tarda ~30 segundos por edición. El PDF y las imágenes **no van a git**: se sirven desde el
+bucket R2 `ceda-revista`. Subilos (necesita `wrangler login` o `CLOUDFLARE_API_TOKEN`):
+
+```bash
+node scripts/upload-magazine.mjs 320
+```
+
+El script anota la edición en `src/data/magazine-uploads.json`: el build falla con una
+edición que no esté ahí, y el `pre-push` falla si el PDF o las imágenes cambiaron desde la
+última subida (por ejemplo, tras un `--force`). Subí **antes** de pushear, así el sitio
+nunca muestra una edición sin sus páginas.
+
+Después agregá la edición arriba de todo en `src/data/magazine.ts`, con la cantidad de
+páginas que indica el script (el build falla si no coinciden) y el título de la tapa, con
+la ortografía corregida (tildes, «comillas», ordinales 1º/1ª) aunque la tapa la tenga mal.
+Si la tapa trae un error de número o no trae el mes, verificá con las páginas de adentro y
+la fecha del PDF (`pdfinfo`), y dejá un comentario en la entrada explicando la decisión.
 
 Por último, leé la edición y actualizá el resto del sitio con lo que traiga: los afiches de
 "Próximos eventos" van a `events.ts`, los cambios en "Nuestros servicios" y "Sumate al
@@ -118,9 +132,11 @@ Si solo necesitás la versión reducida, GitHub la genera:
    release el PDF original por `imagen-ceda-<número>-web.pdf` y la tapa, listos para
    descargar.
 
-Esto no publica nada en el sitio. El run guarda además el artifact
-`revista-<número>-sitio`, con el PDF, la tapa, las páginas y el texto en sus rutas del repo:
-descomprimilo en la raíz y agregá la edición a `src/data/magazine.ts`. Las releases son
+El run también sube el PDF y las páginas a R2 (necesita los secrets del repo
+`CLOUDFLARE_API_TOKEN`, con permiso de escritura en R2, y `CLOUDFLARE_ACCOUNT_ID`), pero no
+publica nada en el sitio. Guarda además el artifact `revista-<número>-sitio`, con el PDF, la
+tapa, las páginas, el texto y `magazine-uploads.json` en sus rutas del repo: descomprimilo
+en la raíz y agregá la edición a `src/data/magazine.ts`. Las releases son
 públicas, como el sitio; cuando ya no la necesites, podés borrarla.
 
 ### Publicar una charla o jornada
@@ -187,6 +203,14 @@ npm run deploy
 
 Workers Builds corre solo el comando de deploy, así que `wrangler.jsonc` define un hook
 `build` que genera `dist/` antes de publicar.
+
+Los PDF de la revista y las imágenes de sus páginas viven en el bucket R2 `ceda-revista`, no
+en el repo (66 ediciones pesan ~1 GB). Un Worker chico (`src/worker/index.ts`) los sirve en
+las mismas URLs de siempre (`/revista/imagen-ceda-320-web.pdf`,
+`/revista/paginas/320/…webp`); todo lo demás sigue siendo un archivo estático. En
+`npm run dev`, lo que no tengas renderizado en tu compu se pide al sitio publicado. En el
+plan gratuito, el Worker atiende hasta 100.000 pedidos por día (~1.500 lecturas completas
+de la revista); los archivos estáticos no cuentan.
 
 ### Deploy semanal
 

@@ -20,6 +20,10 @@ fi
 echo "→ content checks"
 node --input-type=module -e '
 import { existsSync, readFileSync, readdirSync } from "node:fs";
+const { offloadedIssue } = await import(process.cwd() + "/scripts/lib/magazine-pages.mjs");
+const { fingerprint, objectsFor, readUploads } = await import(process.cwd() + "/scripts/lib/magazine-offload.mjs");
+const uploads = readUploads(process.cwd());
+const referencedIssues = new Set();
 
 // Recursive: /revista/<number> pages live in a subdirectory, and a top-level-only scan
 // silently skipped every one of them.
@@ -86,8 +90,26 @@ for (const page of pages) {
   for (const ref of new Set(refs)) {
     if (!ref.startsWith("/") || ref.startsWith("//")) continue;
     const path = decodeURIComponent(ref.split(/[?#]/)[0]).replace(/\/$/, "");
+    // Magazine PDFs and page images are served from R2, so dist/ never has them. They
+    // count as present once their issue is recorded as uploaded (checked below).
+    const issue = offloadedIssue(path);
+    if (issue !== null) {
+      if (!Object.hasOwn(uploads, String(issue))) fail(page + ": " + ref + " is not in R2 — run: node scripts/upload-magazine.mjs " + issue);
+      else referencedIssues.add(issue);
+      continue;
+    }
     const found = [path, path + ".html", path + "/index.html"].some((p) => existsSync("dist" + p));
     if (!found) fail(page + ": broken internal link " + ref);
+  }
+}
+
+// An issue re-rendered on this machine but not re-uploaded would ship stale files. Only
+// checkable where the files exist locally; a fresh clone has none and skips this.
+for (const issue of referencedIssues) {
+  const objects = objectsFor(process.cwd(), issue);
+  if (!objects.every((o) => existsSync(o.file))) continue;
+  if (fingerprint(objects) !== uploads[issue]) {
+    fail("issue " + issue + ": local PDF or page images differ from what was uploaded — run: node scripts/upload-magazine.mjs " + issue);
   }
 }
 

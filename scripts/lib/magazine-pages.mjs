@@ -9,11 +9,14 @@ export function dpiFor(widthPt, targetWidth = Math.max(...PAGE_WIDTHS)) {
   return Math.ceil((targetWidth / widthPt) * 72);
 }
 
-/** public/-relative directory for an issue's page images and text. */
-export const pagesDir = (issue) => `revista/paginas/${issue}`;
-
-/** "03-1080.webp" — zero-padded so a directory listing sorts in reading order. */
-export const pageFile = (page, width) => `${String(page).padStart(2, '0')}-${width}.webp`;
+export {
+  MAGAZINE_BUCKET,
+  issuePdf,
+  offloadedContentType,
+  offloadedIssue,
+  pageFile,
+  pagesDir,
+} from './magazine-paths.mjs';
 
 /** Collapses pdftotext output to searchable prose: hyphenated line breaks rejoined, runs
     of whitespace folded to single spaces. */

@@ -28,13 +28,20 @@ Asset generators, run by hand when a source changes — they overwrite files in 
 - `node scripts/prepare-magazine.mjs <pdf> <number> [--force]` — a magazine issue: web
   PDF, cover, the reader's page images and text, and `src/data/magazine-pages/<n>.json`.
   The `reduce-magazine` workflow runs it in CI for a release tagged `revista-<number>`
+- `node scripts/upload-magazine.mjs <number...> | --all` — sends an issue's web PDF and
+  page images to R2 and records it in `src/data/magazine-uploads.json`
 
 ## A new magazine issue
 
+The `adding-a-magazine-issue` skill (`.claude/skills/`) holds the full procedure, including
+how to resolve cover misprints. In short:
+
 1. Raw PDFs live outside the repo in `~/develop/ceda-assets/revistas/revista <n>.pdf`.
    Always render from that **original**, never the -web copy.
-2. Run `prepare-magazine.mjs`, then prepend the issue to `src/data/magazine.ts` with the
-   page count it prints (the build fails on a mismatch). The headline comes from the cover.
+2. Run `prepare-magazine.mjs`, then `upload-magazine.mjs` (before any push), then prepend
+   the issue to `src/data/magazine.ts` with the page count it prints (the build fails on
+   a mismatch). The headline comes from the cover, spelled correctly even where the cover
+   is not.
 3. Read the issue (`public/revista/paginas/<n>/texto.json`, plus image-only pages such as
    event flyers) and update the site: `events` from flyers, `benefits` and the fee from the
    "Nuestros servicios" and "Sumate al CEDA" pages, `advocacy` for CEDA's own activities.
@@ -72,8 +79,14 @@ Asset generators, run by hand when a source changes — they overwrite files in 
 - `src/pages/` — `index` · `nosotros` · `programas` · `beneficios` · `revista` ·
   `contacto` · `404`.
 - `public/` is passthrough and unfingerprinted; `dist/` is what wrangler deploys. Workers
-  Static Assets, free plan: **20,000 files**, **25 MiB per file**. Only the per-file cap is
-  ever close — raw magazine scans run ~60 MB, which is why `prepare-magazine.mjs` exists.
+  Static Assets, free plan: **20,000 files**, **25 MiB per file**. Raw magazine scans run
+  ~60 MB, which is why `prepare-magazine.mjs` exists.
+- **Magazine PDFs and page images are in R2** (bucket `ceda-revista`), not git: they are
+  gitignored, stripped from `dist/`, and served at their usual URLs by the Worker in
+  `src/worker/index.ts`, which only runs for requests no static asset answers.
+  `scripts/lib/magazine-offload.mjs` is the one definition of which paths those are. Page
+  text (`texto.json`) stays in git — the build reads it. In dev, a file not rendered
+  locally redirects to the live site.
 
 ## Language
 
@@ -162,5 +175,8 @@ Each of these has already cost a debugging cycle:
   fold `/index` back to `/` or the home page canonicalises to a URL that does not exist.
 - Executable JS must be an external file. The CSP is `script-src 'self'`, so an inline
   script is blocked and fails silently in production while working in `astro preview`.
+- `_headers` does not apply to Worker responses: the R2-served files get their headers
+  in `src/worker/index.ts`. And a deploy fails if the bucket in `wrangler.jsonc` doesn't
+  exist, so create it before a first deploy on a new account.
 - Finder drops `.DS_Store` into `public/`; it is gitignored but would ship. `pre-push`
   fails on it — delete it.

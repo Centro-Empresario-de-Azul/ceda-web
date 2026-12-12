@@ -16,7 +16,8 @@
 # and neither is used today.
 #
 # The magazine reader (/revista/<number>) shows pre-rendered page images, so it needs
-# nothing beyond 'self': no WebAssembly, no workers, no blob: URLs.
+# nothing beyond 'self': no WebAssembly, no workers, no blob: URLs. The images come from
+# R2 through the site's own Worker, so they are same-origin too.
 
 /*
   Strict-Transport-Security: max-age=31536000; includeSubDomains
@@ -30,16 +31,10 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
-# Each issue filename carries its number, so a published PDF never changes. Without this
-# the 2.5MB magazine is revalidated on every visit. Scoped to *.pdf: /revista/<number> is
-# an HTML reader page referencing fingerprinted scripts, and caching it forever would
-# leave returning visitors pointed at a script filename the next deploy deletes.
-/revista/*.pdf
-  Cache-Control: public, max-age=31536000, immutable
-
-# A published issue's page images and text don't change either. If an issue is ever
-# re-rendered, a returning reader may keep the old images from cache — acceptable for a
-# fixed publication, and far cheaper than revalidating ~70 images per read.
+# The web PDFs and page images are served by the Worker from R2 (src/worker/index.ts),
+# and these rules don't reach Worker responses: it sets its own immutable caching. What
+# remains here is each issue's page text, fetched when a reader searches. It doesn't
+# change either; a re-rendered issue's text may stay cached, as its images would.
 /revista/paginas/*
   Cache-Control: public, max-age=31536000, immutable
 

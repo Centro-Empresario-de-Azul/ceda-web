@@ -4,6 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import icon from 'astro-icon';
 import tailwindcss from '@tailwindcss/vite';
 import { site } from './src/site.ts';
+import { magazineOffload } from './scripts/lib/magazine-offload.mjs';
 
 export default defineConfig({
   // Canonicals, og:url and og:image are absolute and built from this. Override it to
@@ -16,6 +17,9 @@ export default defineConfig({
   // mobile. The CSP allows it ('unsafe-inline' in style-src).
   build: { format: 'file', inlineStylesheets: 'always' },
   integrations: [
+    // Magazine PDFs and page images are served from R2, not dist/. In dev, ones not
+    // rendered locally come from the live site.
+    magazineOffload({ origin: site.origin }),
     // Brand marks come from simple-icons, interface glyphs from lucide. Both are inlined
     // as SVG at build time, so no icon font and no client JS ship.
     icon({

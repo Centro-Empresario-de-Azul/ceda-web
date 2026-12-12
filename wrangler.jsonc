@@ -2,6 +2,9 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ceda-web",
   "compatibility_date": "2026-07-02",
+  // Serves the magazine's web PDFs and page images from R2. Static assets are matched
+  // first; only requests no asset answers reach the Worker. See src/worker/index.ts.
+  "main": "src/worker/index.ts",
   "observability": {
     "enabled": true,
   },
@@ -27,5 +30,11 @@
     "directory": "./dist",
     // Without this, unknown paths return an empty body instead of dist/404.html.
     "not_found_handling": "404-page",
+    // The Worker hands every request it doesn't serve from R2 back to the assets.
+    "binding": "ASSETS",
   },
+
+  // Created once with `wrangler r2 bucket create ceda-revista`; filled by
+  // scripts/upload-magazine.mjs. A deploy fails if the bucket doesn't exist.
+  "r2_buckets": [{ "binding": "MAGAZINE", "bucket_name": "ceda-revista" }],
 }
